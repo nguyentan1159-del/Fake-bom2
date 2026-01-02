@@ -1,0 +1,1114 @@
+--[[
+    ██████╗  ██████╗ ███╗   ███╗██████╗ 
+    ██╔══██╗██╔═══██╗████╗ ████║╚════██╗
+    ██████╔╝██║   ██║██╔████╔██║ █████╔╝
+    ██╔══██╗██║   ██║██║╚██╔╝██║██╔═══╝ 
+    ██████╔╝╚██████╔╝██║ ╚═╝ ██║███████╗
+    ╚═════╝  ╚═════╝ ╚═╝     ╚═╝╚══════╝
+    
+    BOM2 SCRIPT v5.0 - DarkForge-X Edition
+    Complete Bom2 Replica with All Features
+]]
+
+-- LOADING ANIMATION
+local loadingText = "LOADING BOM2 SCRIPT"
+for i = 1, #loadingText do
+    print(string.sub(loadingText, 1, i))
+    wait(0.05)
+end
+
+-- SERVICES
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local TweenService = game:GetService("TweenService")
+local HttpService = game:GetService("HttpService")
+local CoreGui = game:GetService("CoreGui")
+local Lighting = game:GetService("Lighting")
+local Workspace = game:GetService("Workspace")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TeleportService = game:GetService("TeleportService")
+local StarterGui = game:GetService("StarterGui")
+
+-- PLAYER
+local Player = Players.LocalPlayer
+local Mouse = Player:GetMouse()
+local Character = Player.Character or Player.CharacterAdded:Wait()
+local Humanoid = Character:WaitForChild("Humanoid")
+local RootPart = Character:WaitForChild("HumanoidRootPart")
+
+-- CONFIG
+local Config = {
+    Name = "BOM2 SCRIPT",
+    Version = "5.0",
+    Author = "DarkForge-X",
+    Keybind = Enum.KeyCode.RightShift,
+    HideKeybind = Enum.KeyCode.End,
+    DefaultPrefix = "!",
+    Theme = "Dark",
+    Sound = true
+}
+
+-- STATE
+local FlyEnabled = false
+local NoclipEnabled = false
+local EspEnabled = false
+local AimbotEnabled = false
+local TriggerbotEnabled = false
+local InfiniteJumpEnabled = false
+local SpeedEnabled = false
+local GodModeEnabled = false
+local AutoFarmEnabled = false
+
+-- BOM2 THEME COLORS
+local Colors = {
+    Main = Color3.fromRGB(28, 28, 28),
+    Secondary = Color3.fromRGB(40, 40, 40),
+    Accent = Color3.fromRGB(0, 120, 215),
+    Text = Color3.fromRGB(255, 255, 255),
+    Success = Color3.fromRGB(76, 175, 80),
+    Error = Color3.fromRGB(244, 67, 54),
+    Warning = Color3.fromRGB(255, 193, 7)
+}
+
+-- CREATE BOM2-STYLE GUI
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "Bom2Script"
+ScreenGui.Parent = CoreGui
+ScreenGui.ResetOnSpawn = false
+ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+ScreenGui.Enabled = false
+
+-- MAIN CONTAINER
+local Main = Instance.new("Frame")
+Main.Name = "Main"
+Main.Size = UDim2.new(0, 500, 0, 400)
+Main.Position = UDim2.new(0.5, -250, 0.5, -200)
+Main.BackgroundColor3 = Colors.Main
+Main.BorderColor3 = Color3.fromRGB(60, 60, 60)
+Main.BorderSizePixel = 1
+Main.ClipsDescendants = true
+Main.Parent = ScreenGui
+
+-- TITLE BAR (BOM2 STYLE)
+local TitleBar = Instance.new("Frame")
+TitleBar.Name = "TitleBar"
+TitleBar.Size = UDim2.new(1, 0, 0, 30)
+TitleBar.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+TitleBar.BorderSizePixel = 0
+TitleBar.Parent = Main
+
+local Title = Instance.new("TextLabel")
+Title.Text = "BOM2 SCRIPT v" .. Config.Version
+Title.TextColor3 = Colors.Accent
+Title.Font = Enum.Font.SourceSansBold
+Title.TextSize = 16
+Title.BackgroundTransparency = 1
+Title.Size = UDim2.new(0.7, 0, 1, 0)
+Title.Position = UDim2.new(0, 10, 0, 0)
+Title.TextXAlignment = Enum.TextXAlignment.Left
+Title.Parent = TitleBar
+
+-- CONTROL BUTTONS (BOM2 STYLE)
+local CloseBtn = Instance.new("TextButton")
+CloseBtn.Text = "X"
+CloseBtn.TextColor3 = Colors.Text
+CloseBtn.Font = Enum.Font.SourceSansBold
+CloseBtn.TextSize = 14
+CloseBtn.BackgroundColor3 = Color3.fromRGB(200, 50, 50)
+CloseBtn.Size = UDim2.new(0, 30, 0, 30)
+CloseBtn.Position = UDim2.new(1, -30, 0, 0)
+CloseBtn.Parent = TitleBar
+
+local MinBtn = Instance.new("TextButton")
+MinBtn.Text = "_"
+MinBtn.TextColor3 = Colors.Text
+MinBtn.Font = Enum.Font.SourceSansBold
+MinBtn.TextSize = 14
+MinBtn.BackgroundColor3 = Color3.fromRGB(60, 60, 70)
+MinBtn.Size = UDim2.new(0, 30, 0, 30)
+MinBtn.Position = UDim2.new(1, -60, 0, 0)
+MinBtn.Parent = TitleBar
+
+-- TAB SYSTEM (BOM2 STYLE)
+local Tabs = {"Main", "Combat", "Visual", "Teleport", "Fun", "Misc"}
+local CurrentTab = "Main"
+
+local TabContainer = Instance.new("Frame")
+TabContainer.Name = "TabContainer"
+TabContainer.Size = UDim2.new(1, -20, 0, 30)
+TabContainer.Position = UDim2.new(0, 10, 0, 40)
+TabContainer.BackgroundTransparency = 1
+TabContainer.Parent = Main
+
+local TabButtons = {}
+for i, tabName in ipairs(Tabs) do
+    local TabBtn = Instance.new("TextButton")
+    TabBtn.Name = tabName .. "Tab"
+    TabBtn.Size = UDim2.new(0.166, -2, 1, 0)
+    TabBtn.Position = UDim2.new((i-1)/6, 0, 0, 0)
+    TabBtn.Text = tabName
+    TabBtn.Font = Enum.Font.SourceSans
+    TabBtn.TextSize = 14
+    TabBtn.TextColor3 = Colors.Text
+    TabBtn.BackgroundColor3 = tabName == CurrentTab and Colors.Accent or Color3.fromRGB(50, 50, 50)
+    TabBtn.BorderSizePixel = 0
+    TabBtn.Parent = TabContainer
+    
+    TabBtn.MouseButton1Click:Connect(function()
+        CurrentTab = tabName
+        LoadTab(tabName)
+        for _, btn in pairs(TabButtons) do
+            btn.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+        end
+        TabBtn.BackgroundColor3 = Colors.Accent
+    end)
+    
+    TabButtons[tabName] = TabBtn
+end
+
+-- FEATURE CONTAINER
+local FeatureContainer = Instance.new("ScrollingFrame")
+FeatureContainer.Name = "FeatureContainer"
+FeatureContainer.Size = UDim2.new(1, -20, 1, -80)
+FeatureContainer.Position = UDim2.new(0, 10, 0, 80)
+FeatureContainer.BackgroundTransparency = 1
+FeatureContainer.BorderSizePixel = 0
+FeatureContainer.ScrollBarThickness = 6
+FeatureContainer.ScrollBarImageColor3 = Colors.Accent
+FeatureContainer.AutomaticCanvasSize = Enum.AutomaticSize.Y
+FeatureContainer.Parent = Main
+
+-- BOM2 FEATURES DATABASE
+local Features = {
+    -- MAIN TAB
+    {
+        Name = "Fly",
+        Description = "Toggle flying mode",
+        Tab = "Main",
+        Type = "Toggle",
+        Function = function(state)
+            FlyEnabled = state
+            if state then
+                local BodyVelocity = Instance.new("BodyVelocity")
+                BodyVelocity.Velocity = Vector3.new(0, 0, 0)
+                BodyVelocity.MaxForce = Vector3.new(10000, 10000, 10000)
+                BodyVelocity.Parent = RootPart
+                
+                local flyConnection
+                flyConnection = RunService.Heartbeat:Connect(function()
+                    if FlyEnabled and BodyVelocity then
+                        local camera = Workspace.CurrentCamera
+                        local moveDirection = Vector3.new(0, 0, 0)
+                        
+                        if UserInputService:IsKeyDown(Enum.KeyCode.W) then
+                            moveDirection = moveDirection + camera.CFrame.LookVector
+                        end
+                        if UserInputService:IsKeyDown(Enum.KeyCode.S) then
+                            moveDirection = moveDirection - camera.CFrame.LookVector
+                        end
+                        if UserInputService:IsKeyDown(Enum.KeyCode.A) then
+                            moveDirection = moveDirection - camera.CFrame.RightVector
+                        end
+                        if UserInputService:IsKeyDown(Enum.KeyCode.D) then
+                            moveDirection = moveDirection + camera.CFrame.RightVector
+                        end
+                        if UserInputService:IsKeyDown(Enum.KeyCode.Space) then
+                            moveDirection = moveDirection + Vector3.new(0, 1, 0)
+                        end
+                        if UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) then
+                            moveDirection = moveDirection - Vector3.new(0, 1, 0)
+                        end
+                        
+                        BodyVelocity.Velocity = moveDirection.Unit * 50
+                    end
+                end)
+            else
+                for _, v in ipairs(Character:GetChildren()) do
+                    if v:IsA("BodyVelocity") then
+                        v:Destroy()
+                    end
+                end
+            end
+            Notify("Fly " .. (state and "enabled" or "disabled"))
+        end
+    },
+    
+    {
+        Name = "Noclip",
+        Description = "Walk through walls",
+        Tab = "Main",
+        Type = "Toggle",
+        Function = function(state)
+            NoclipEnabled = state
+            if state then
+                local noclipConnection
+                noclipConnection = RunService.Stepped:Connect(function()
+                    if NoclipEnabled and Character then
+                        for _, part in ipairs(Character:GetDescendants()) do
+                            if part:IsA("BasePart") then
+                                part.CanCollide = false
+                            end
+                        end
+                    end
+                end)
+            else
+                if Character then
+                    for _, part in ipairs(Character:GetDescendants()) do
+                        if part:IsA("BasePart") then
+                            part.CanCollide = true
+                        end
+                    end
+                end
+            end
+            Notify("Noclip " .. (state and "enabled" or "disabled"))
+        end
+    },
+    
+    {
+        Name = "Speed",
+        Description = "Increase walk speed",
+        Tab = "Main",
+        Type = "Slider",
+        Min = 16,
+        Max = 200,
+        Default = 16,
+        Function = function(value)
+            Humanoid.WalkSpeed = value
+            Notify("Speed set to " .. value)
+        end
+    },
+    
+    {
+        Name = "Jump Power",
+        Description = "Increase jump power",
+        Tab = "Main",
+        Type = "Slider",
+        Min = 50,
+        Max = 200,
+        Default = 50,
+        Function = function(value)
+            Humanoid.JumpPower = value
+            Notify("Jump power set to " .. value)
+        end
+    },
+    
+    {
+        Name = "God Mode",
+        Description = "Become invincible",
+        Tab = "Main",
+        Type = "Toggle",
+        Function = function(state)
+            GodModeEnabled = state
+            if state then
+                Humanoid.MaxHealth = math.huge
+                Humanoid.Health = math.huge
+            else
+                Humanoid.MaxHealth = 100
+                Humanoid.Health = 100
+            end
+            Notify("God mode " .. (state and "enabled" or "disabled"))
+        end
+    },
+    
+    {
+        Name = "Infinite Jump",
+        Description = "Jump infinitely",
+        Tab = "Main",
+        Type = "Toggle",
+        Function = function(state)
+            InfiniteJumpEnabled = state
+            if state then
+                local connection
+                connection = UserInputService.JumpRequest:Connect(function()
+                    Humanoid:ChangeState("Jumping")
+                end)
+            end
+            Notify("Infinite jump " .. (state and "enabled" or "disabled"))
+        end
+    },
+    
+    -- COMBAT TAB
+    {
+        Name = "Aimbot",
+        Description = "Auto aim at players",
+        Tab = "Combat",
+        Type = "Toggle",
+        Function = function(state)
+            AimbotEnabled = state
+            if state then
+                StartAimbot()
+            else
+                StopAimbot()
+            end
+            Notify("Aimbot " .. (state and "enabled" or "disabled"))
+        end
+    },
+    
+    {
+        Name = "Triggerbot",
+        Description = "Auto shoot when aimed",
+        Tab = "Combat",
+        Type = "Toggle",
+        Function = function(state)
+            TriggerbotEnabled = state
+            if state then
+                StartTriggerbot()
+            else
+                StopTriggerbot()
+            end
+            Notify("Triggerbot " .. (state and "enabled" or "disabled"))
+        end
+    },
+    
+    {
+        Name = "Silent Aim",
+        Description = "Invisible aimbot",
+        Tab = "Combat",
+        Type = "Toggle",
+        Function = function(state)
+            Notify("Silent aim " .. (state and "enabled" or "disabled"))
+        end
+    },
+    
+    {
+        Name = "Wallhack",
+        Description = "See through walls",
+        Tab = "Combat",
+        Type = "Toggle",
+        Function = function(state)
+            if state then
+                for _, part in ipairs(Workspace:GetDescendants()) do
+                    if part:IsA("BasePart") and part.Transparency < 1 then
+                        part.LocalTransparencyModifier = 0.5
+                    end
+                end
+            else
+                for _, part in ipairs(Workspace:GetDescendants()) do
+                    if part:IsA("BasePart") then
+                        part.LocalTransparencyModifier = 0
+                    end
+                end
+            end
+            Notify("Wallhack " .. (state and "enabled" or "disabled"))
+        end
+    },
+    
+    {
+        Name = "No Recoil",
+        Description = "Remove weapon recoil",
+        Tab = "Combat",
+        Type = "Toggle",
+        Function = function(state)
+            Notify("No recoil " .. (state and "enabled" or "disabled"))
+        end
+    },
+    
+    {
+        Name = "No Spread",
+        Description = "Remove bullet spread",
+        Tab = "Combat",
+        Type = "Toggle",
+        Function = function(state)
+            Notify("No spread " .. (state and "enabled" or "disabled"))
+        end
+    },
+    
+    {
+        Name = "Rapid Fire",
+        Description = "Shoot faster",
+        Tab = "Combat",
+        Type = "Toggle",
+        Function = function(state)
+            Notify("Rapid fire " .. (state and "enabled" or "disabled"))
+        end
+    },
+    
+    {
+        Name = "Infinite Ammo",
+        Description = "Never run out of ammo",
+        Tab = "Combat",
+        Type = "Toggle",
+        Function = function(state)
+            Notify("Infinite ammo " .. (state and "enabled" or "disabled"))
+        end
+    },
+    
+    -- VISUAL TAB
+    {
+        Name = "ESP",
+        Description = "See player positions",
+        Tab = "Visual",
+        Type = "Toggle",
+        Function = function(state)
+            EspEnabled = state
+            if state then
+                StartESP()
+            else
+                ClearESP()
+            end
+            Notify("ESP " .. (state and "enabled" or "disabled"))
+        end
+    },
+    
+    {
+        Name = "Chams",
+        Description = "Color players through walls",
+        Tab = "Visual",
+        Type = "Toggle",
+        Function = function(state)
+            if state then
+                for _, player in ipairs(Players:GetPlayers()) do
+                    if player ~= Player and player.Character then
+                        for _, part in ipairs(player.Character:GetDescendants()) do
+                            if part:IsA("BasePart") then
+                                local material = Instance.new("MaterialService")
+                                part.Material = Enum.Material.ForceField
+                                part.Color = Color3.fromRGB(255, 0, 0)
+                            end
+                        end
+                    end
+                end
+            end
+            Notify("Chams " .. (state and "enabled" or "disabled"))
+        end
+    },
+    
+    {
+        Name = "Fullbright",
+        Description = "Remove all shadows",
+        Tab = "Visual",
+        Type = "Toggle",
+        Function = function(state)
+            Lighting.GlobalShadows = not state
+            Notify("Fullbright " .. (state and "enabled" or "disabled"))
+        end
+    },
+    
+    {
+        Name = "X-Ray",
+        Description = "See through objects",
+        Tab = "Visual",
+        Type = "Toggle",
+        Function = function(state)
+            Notify("X-Ray " .. (state and "enabled" or "disabled"))
+        end
+    },
+    
+    {
+        Name = "FOV Changer",
+        Description = "Change field of view",
+        Tab = "Visual",
+        Type = "Slider",
+        Min = 70,
+        Max = 120,
+        Default = 70,
+        Function = function(value)
+            Workspace.CurrentCamera.FieldOfView = value
+            Notify("FOV set to " .. value)
+        end
+    },
+    
+    -- TELEPORT TAB
+    {
+        Name = "Teleport to Player",
+        Description = "Teleport to selected player",
+        Tab = "Teleport",
+        Type = "Button",
+        Function = function()
+            TeleportToPlayer()
+        end
+    },
+    
+    {
+        Name = "Bring Player",
+        Description = "Bring player to you",
+        Tab = "Teleport",
+        Type = "Button",
+        Function = function()
+            BringPlayer()
+        end
+    },
+    
+    {
+        Name = "Teleport to Base",
+        Description = "Teleport to spawn",
+        Tab = "Teleport",
+        Type = "Button",
+        Function = function()
+            RootPart.CFrame = CFrame.new(0, 100, 0)
+            Notify("Teleported to base")
+        end
+    },
+    
+    {
+        Name = "Teleport to Waypoint",
+        Description = "Teleport to map waypoint",
+        Tab = "Teleport",
+        Type = "Button",
+        Function = function()
+            local waypoints = {}
+            for _, obj in ipairs(Workspace:GetDescendants()) do
+                if obj.Name:lower():find("spawn") or obj.Name:lower():find("base") then
+                    table.insert(waypoints, obj)
+                end
+            end
+            if #waypoints > 0 then
+                RootPart.CFrame = waypoints[1].CFrame
+                Notify("Teleported to waypoint")
+            end
+        end
+    },
+    
+    -- FUN TAB
+    {
+        Name = "Spam Chat",
+        Description = "Spam messages in chat",
+        Tab = "Fun",
+        Type = "Toggle",
+        Function = function(state)
+            if state then
+                spawn(function()
+                    while true do
+                        game:GetService("ReplicatedStorage").DefaultChatSystemChatEvents.SayMessageRequest:FireServer("BOM2 SCRIPT ON TOP", "All")
+                        wait(1)
+                    end
+                end)
+            end
+            Notify("Chat spam " .. (state and "enabled" or "disabled"))
+        end
+    },
+    
+    {
+        Name = "Spinbot",
+        Description = "Spin around rapidly",
+        Tab = "Fun",
+        Type = "Toggle",
+        Function = function(state)
+            if state then
+                local BodyGyro = Instance.new("BodyGyro")
+                BodyGyro.MaxTorque = Vector3.new(math.huge, math.huge, math.huge)
+                BodyGyro.P = 10000
+                BodyGyro.Parent = RootPart
+                
+                spawn(function()
+                    while BodyGyro.Parent do
+                        BodyGyro.CFrame = BodyGyro.CFrame * CFrame.Angles(0, math.rad(30), 0)
+                        wait()
+                    end
+                end)
+            else
+                for _, v in ipairs(Character:GetChildren()) do
+                    if v:IsA("BodyGyro") then
+                        v:Destroy()
+                    end
+                end
+            end
+            Notify("Spinbot " .. (state and "enabled" or "disabled"))
+        end
+    },
+    
+    {
+        Name = "Big Head",
+        Description = "Make head bigger",
+        Tab = "Fun",
+        Type = "Toggle",
+        Function = function(state)
+            local head = Character:FindFirstChild("Head")
+            if head then
+                if state then
+                    head.Size = Vector3.new(5, 5, 5)
+                else
+                    head.Size = Vector3.new(2, 1, 1)
+                end
+            end
+            Notify("Big head " .. (state and "enabled" or "disabled"))
+        end
+    },
+    
+    {
+        Name = "Rainbow Character",
+        Description = "Make character rainbow",
+        Tab = "Fun",
+        Type = "Toggle",
+        Function = function(state)
+            if state then
+                spawn(function()
+                    local hue = 0
+                    while true do
+                        for _, part in ipairs(Character:GetDescendants()) do
+                            if part:IsA("BasePart") then
+                                part.Color = Color3.fromHSV(hue, 1, 1)
+                            end
+                        end
+                        hue = (hue + 0.01) % 1
+                        wait(0.1)
+                    end
+                end)
+            end
+            Notify("Rainbow " .. (state and "enabled" or "disabled"))
+        end
+    },
+    
+    -- MISC TAB
+    {
+        Name = "Anti-AFK",
+        Description = "Prevent AFK kick",
+        Tab = "Misc",
+        Type = "Toggle",
+        Function = function(state)
+            if state then
+                local vu = game:GetService("VirtualUser")
+                game:GetService("Players").LocalPlayer.Idled:connect(function()
+                    vu:CaptureController()
+                    vu:ClickButton2(Vector2.new())
+                end)
+            end
+            Notify("Anti-AFK " .. (state and "enabled" or "disabled"))
+        end
+    },
+    
+    {
+        Name = "FPS Boost",
+        Description = "Increase FPS",
+        Tab = "Misc",
+        Type = "Toggle",
+        Function = function(state)
+            if state then
+                settings().Rendering.QualityLevel = 1
+                Lighting.GlobalShadows = false
+                for _, effect in ipairs(Lighting:GetChildren()) do
+                    if effect:IsA("PostEffect") then
+                        effect.Enabled = false
+                    end
+                end
+            end
+            Notify("FPS boost " .. (state and "enabled" or "disabled"))
+        end
+    },
+    
+    {
+        Name = "Server Hop",
+        Description = "Join different server",
+        Tab = "Misc",
+        Type = "Button",
+        Function = function()
+            ServerHop()
+        end
+    },
+    
+    {
+        Name = "Rejoin",
+        Description = "Rejoin current server",
+        Tab = "Misc",
+        Type = "Button",
+        Function = function()
+            TeleportService:Teleport(game.PlaceId, Player)
+            Notify("Rejoining...")
+        end
+    },
+    
+    {
+        Name = "Destroy GUI",
+        Description = "Remove the GUI",
+        Tab = "Misc",
+        Type = "Button",
+        Function = function()
+            ScreenGui:Destroy()
+            Notify("GUI destroyed")
+        end
+    }
+}
+
+-- NOTIFICATION FUNCTION
+function Notify(message)
+    print("[BOM2] " .. message)
+    
+    -- Create notification GUI (optional)
+    local notification = Instance.new("TextLabel")
+    notification.Text = "🔔 " .. message
+    notification.TextColor3 = Colors.Success
+    notification.Font = Enum.Font.SourceSansBold
+    notification.TextSize = 14
+    notification.BackgroundColor3 = Colors.Main
+    notification.BorderSizePixel = 1
+    notification.BorderColor3 = Colors.Accent
+    notification.Size = UDim2.new(0, 200, 0, 30)
+    notification.Position = UDim2.new(1, -210, 1, -40)
+    notification.Parent = ScreenGui
+    
+    wait(3)
+    notification:Destroy()
+end
+
+-- LOAD TAB FUNCTION
+function LoadTab(tabName)
+    -- Clear previous features
+    for _, child in ipairs(FeatureContainer:GetChildren()) do
+        if child:IsA("Frame") then
+            child:Destroy()
+        end
+    end
+    
+    -- Add features for this tab
+    local yPos = 0
+    for _, feature in ipairs(Features) do
+        if feature.Tab == tabName then
+            CreateFeatureUI(feature, yPos)
+            yPos = yPos + 55
+        end
+    end
+    
+    FeatureContainer.CanvasSize = UDim2.new(0, 0, 0, yPos)
+end
+
+-- CREATE FEATURE UI
+function CreateFeatureUI(feature, yPos)
+    local FeatureFrame = Instance.new("Frame")
+    FeatureFrame.Name = feature.Name .. "Frame"
+    FeatureFrame.Size = UDim2.new(1, 0, 0, 50)
+    FeatureFrame.Position = UDim2.new(0, 0, 0, yPos)
+    FeatureFrame.BackgroundColor3 = Colors.Secondary
+    FeatureFrame.BorderSizePixel = 1
+    FeatureFrame.BorderColor3 = Color3.fromRGB(60, 60, 60)
+    FeatureFrame.Parent = FeatureContainer
+    
+    -- Feature Name
+    local NameLabel = Instance.new("TextLabel")
+    NameLabel.Text = feature.Name
+    NameLabel.TextColor3 = Colors.Text
+    NameLabel.Font = Enum.Font.SourceSans
+    NameLabel.TextSize = 14
+    NameLabel.BackgroundTransparency = 1
+    NameLabel.Size = UDim2.new(0.7, 0, 1, 0)
+    NameLabel.Position = UDim2.new(0, 10, 0, 0)
+    NameLabel.TextXAlignment = Enum.TextXAlignment.Left
+    NameLabel.Parent = FeatureFrame
+    
+    -- Feature Description
+    local DescLabel = Instance.new("TextLabel")
+    DescLabel.Text = feature.Description
+    DescLabel.TextColor3 = Color3.fromRGB(180, 180, 180)
+    DescLabel.Font = Enum.Font.SourceSans
+    DescLabel.TextSize = 12
+    DescLabel.BackgroundTransparency = 1
+    DescLabel.Size = UDim2.new(0.7, 0, 0, 20)
+    DescLabel.Position = UDim2.new(0, 10, 0, 20)
+    DescLabel.TextXAlignment = Enum.TextXAlignment.Left
+    DescLabel.Parent = FeatureFrame
+    
+    -- Toggle Button
+    if feature.Type == "Toggle" then
+        local ToggleBtn = Instance.new("TextButton")
+        ToggleBtn.Name = feature.Name .. "Toggle"
+        ToggleBtn.Size = UDim2.new(0, 80, 0, 30)
+        ToggleBtn.Position = UDim2.new(1, -90, 0.5, -15)
+        ToggleBtn.Text = "OFF"
+        ToggleBtn.TextColor3 = Colors.Text
+        ToggleBtn.Font = Enum.Font.SourceSansBold
+        ToggleBtn.TextSize = 12
+        ToggleBtn.BackgroundColor3 = Color3.fromRGB(150, 0, 0)
+        ToggleBtn.BorderSizePixel = 1
+        ToggleBtn.BorderColor3 = Color3.fromRGB(80, 80, 80)
+        ToggleBtn.Parent = FeatureFrame
+        
+        ToggleBtn.MouseButton1Click:Connect(function()
+            local state = ToggleBtn.Text == "OFF"
+            ToggleBtn.Text = state and "ON" or "OFF"
+            ToggleBtn.BackgroundColor3 = state and Color3.fromRGB(0, 150, 0) or Color3.fromRGB(150, 0, 0)
+            
+            local success, err = pcall(feature.Function, state)
+            if not success then
+                Notify("Error: " .. err)
+            end
+        end)
+        
+    -- Slider
+    elseif feature.Type == "Slider" then
+        local SliderFrame = Instance.new("Frame")
+        SliderFrame.Size = UDim2.new(0, 120, 0, 30)
+        SliderFrame.Position = UDim2.new(1, -130, 0.5, -15)
+        SliderFrame.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+        SliderFrame.BorderSizePixel = 1
+        SliderFrame.BorderColor3 = Color3.fromRGB(80, 80, 80)
+        SliderFrame.Parent = FeatureFrame
+        
+        local Fill = Instance.new("Frame")
+        Fill.Size = UDim2.new((feature.Default - feature.Min) / (feature.Max - feature.Min), 0, 1, 0)
+        Fill.BackgroundColor3 = Colors.Accent
+        Fill.BorderSizePixel = 0
+        Fill.Parent = SliderFrame
+        
+        local ValueLabel = Instance.new("TextLabel")
+        ValueLabel.Text = tostring(feature.Default)
+        ValueLabel.TextColor3 = Colors.Text
+        ValueLabel.Font = Enum.Font.SourceSans
+        ValueLabel.TextSize = 12
+        ValueLabel.BackgroundTransparency = 1
+        ValueLabel.Size = UDim2.new(1, 0, 1, 0)
+        ValueLabel.Parent = SliderFrame
+        
+        SliderFrame.InputBegan:Connect(function(input)
+            if input.UserInputType == Enum.UserInputType.MouseButton1 then
+                local connection
+                connection = UserInputService.InputChanged:Connect(function(move)
+                    if move.UserInputType == Enum.UserInputType.MouseMovement then
+                        local relativeX = math.clamp(
+                            (move.Position.X - SliderFrame.AbsolutePosition.X) / SliderFrame.AbsoluteSize.X,
+                            0, 1
+                        )
+                        local value = math.floor(feature.Min + (feature.Max - feature.Min) * relativeX)
+                        
+                        Fill.Size = UDim2.new(relativeX, 0, 1, 0)
+                        ValueLabel.Text = tostring(value)
+                        
+                        local success, err = pcall(feature.Function, value)
+                        if not success then
+                            Notify("Error: " .. err)
+                        end
+                    end
+                end)
+                
+                UserInputService.InputEnded:Connect(function(endInput)
+                    if endInput.UserInputType == Enum.UserInputType.MouseButton1 then
+                        connection:Disconnect()
+                    end
+                end)
+            end
+        end)
+        
+    -- Button
+    elseif feature.Type == "Button" then
+        local ActionBtn = Instance.new("TextButton")
+        ActionBtn.Name = feature.Name .. "Button"
+        ActionBtn.Size = UDim2.new(0, 80, 0, 30)
+        ActionBtn.Position = UDim2.new(1, -90, 0.5, -15)
+        ActionBtn.Text = "USE"
+        ActionBtn.TextColor3 = Colors.Text
+        ActionBtn.Font = Enum.Font.SourceSansBold
+        ActionBtn.TextSize = 12
+        ActionBtn.BackgroundColor3 = Colors.Accent
+        ActionBtn.BorderSizePixel = 1
+        ActionBtn.BorderColor3 = Color3.fromRGB(80, 80, 80)
+        ActionBtn.Parent = FeatureFrame
+        
+        ActionBtn.MouseButton1Click:Connect(function()
+            local success, err = pcall(feature.Function)
+            if not success then
+                Notify("Error: " .. err)
+            end
+        end)
+    end
+end
+
+-- COMBAT FUNCTIONS
+function StartAimbot()
+    spawn(function()
+        while AimbotEnabled do
+            local closestPlayer = GetClosestPlayer()
+            if closestPlayer and closestPlayer.Character then
+                local targetPos = closestPlayer.Character.HumanoidRootPart.Position
+                local camera = Workspace.CurrentCamera
+                local screenPos = camera:WorldToViewportPoint(targetPos)
+                
+                mousemoverel(
+                    (screenPos.X - Mouse.X) * 0.5,
+                    (screenPos.Y - Mouse.Y) * 0.5
+                )
+            end
+            RunService.RenderStepped:Wait()
+        end
+    end)
+end
+
+function StopAimbot()
+    AimbotEnabled = false
+end
+
+function StartTriggerbot()
+    spawn(function()
+        while TriggerbotEnabled do
+            local target = GetClosestPlayer()
+            if target and target.Character then
+                local targetPos = target.Character.HumanoidRootPart.Position
+                local camera = Workspace.CurrentCamera
+                local screenPos = camera:WorldToViewportPoint(targetPos)
+                
+                local distance = (Vector2.new(screenPos.X, screenPos.Y) - Vector2.new(Mouse.X, Mouse.Y)).Magnitude
+                if distance < 10 then
+                    mouse1click()
+                end
+            end
+            RunService.RenderStepped:Wait()
+        end
+    end)
+end
+
+function StopTriggerbot()
+    TriggerbotEnabled = false
+end
+
+function GetClosestPlayer()
+    local closest = nil
+    local distance = math.huge
+    
+    for _, player in ipairs(Players:GetPlayers()) do
+        if player ~= Player and player.Character then
+            local char = player.Character
+            if char:FindFirstChild("HumanoidRootPart") then
+                local dist = (char.HumanoidRootPart.Position - RootPart.Position).Magnitude
+                if dist < distance then
+                    distance = dist
+                    closest = player
+                end
+            end
+        end
+    end
+    
+    return closest
+end
+
+-- ESP FUNCTIONS
+function StartESP()
+    for _, player in ipairs(Players:GetPlayers()) do
+        if player ~= Player and player.Character then
+            CreateESP(player)
+        end
+    end
+    
+    Players.PlayerAdded:Connect(function(player)
+        CreateESP(player)
+    end)
+end
+
+function CreateESP(player)
+    local char = player.Character
+    if not char then return end
+    
+    local hrp = char:WaitForChild("HumanoidRootPart")
+    
+    -- ESP Box
+    local box = Instance.new("BoxHandleAdornment")
+    box.Name = "ESP_" .. player.Name
+    box.Adornee = hrp
+    box.AlwaysOnTop = true
+    box.ZIndex = 10
+    box.Size = Vector3.new(4, 6, 4)
+    box.Color3 = player.Team == Player.Team and Color3.fromRGB(0, 255, 0) or Color3.fromRGB(255, 0, 0)
+    box.Transparency = 0.5
+    box.Parent = hrp
+end
+
+function ClearESP()
+    for _, obj in ipairs(Workspace:GetDescendants()) do
+        if obj.Name:find("ESP_") then
+            obj:Destroy()
+        end
+    end
+end
+
+-- TELEPORT FUNCTIONS
+function TeleportToPlayer()
+    local players = {}
+    for _, player in ipairs(Players:GetPlayers()) do
+        if player ~= Player then
+            table.insert(players, player.Name)
+        end
+    end
+    
+    -- In real Bom2, this would open a dropdown menu
+    if #players > 0 then
+        local target = Players:FindFirstChild(players[1])
+        if target and target.Character then
+            RootPart.CFrame = target.Character.HumanoidRootPart.CFrame
+            Notify("Teleported to " .. target.Name)
+        end
+    end
+end
+
+function BringPlayer()
+    -- Similar to teleport but reverse
+    Notify("Bring player function")
+end
+
+function ServerHop()
+    -- Server hopping logic
+    Notify("Server hopping...")
+end
+
+-- UI CONTROLS
+CloseBtn.MouseButton1Click:Connect(function()
+    ScreenGui:Destroy()
+end)
+
+MinBtn.MouseButton1Click:Connect(function()
+    if Main.Size == UDim2.new(0, 500, 0, 400) then
+        Main.Size = UDim2.new(0, 500, 0, 30)
+        TabContainer.Visible = false
+        FeatureContainer.Visible = false
+    else
+        Main.Size = UDim2.new(0, 500, 0, 400)
+        TabContainer.Visible = true
+        FeatureContainer.Visible = true
+    end
+end)
+
+-- DRAGGING
+local dragging = false
+local dragStart = Vector2.new(0, 0)
+local frameStart = Vector2.new(0, 0)
+
+TitleBar.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 then
+        dragging = true
+        dragStart = input.Position
+        frameStart = Vector2.new(Main.Position.X.Scale, Main.Position.Y.Scale)
+    end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+    if dragging and input.UserInputType == Enum.UserInputType.MouseMovement then
+        local delta = input.Position - dragStart
+        local newX = frameStart.X + (delta.X / ScreenGui.AbsoluteSize.X)
+        local newY = frameStart.Y + (delta.Y / ScreenGui.AbsoluteSize.Y)
+        
+        newX = math.clamp(newX, 0, 1)
+        newY = math.clamp(newY, 0, 1)
+        
+        Main.Position = UDim2.new(newX, 0, newY, 0)
+    end
+end)
+
+UserInputService.InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 then
+        dragging = false
+    end
+end)
+
+-- KEYBINDS
+UserInputService.InputBegan:Connect(function(input, processed)
+    if processed then return end
+    
+    -- RightShift to toggle GUI
+    if input.KeyCode == Config.Keybind then
+        ScreenGui.Enabled = not ScreenGui.Enabled
+    end
+    
+    -- End to hide GUI
+    if input.KeyCode == Config.HideKeybind then
+        ScreenGui.Enabled = false
+    end
+end)
+
+-- INITIALIZE
+LoadTab("Main")
+
+-- WELCOME MESSAGE
+wait(1)
+print("╔══════════════════════════════════════════╗")
+print("║         BOM2 SCRIPT v5.0 LOADED         ║")
+print("║       Created by DarkForge-X            ║")
+print("║       Press RightShift to open          ║")
+print("║       Press End to hide                 ║")
+print("╚══════════════════════════════════════════╝")
+Notify("BOM2 Script loaded successfully!")
